@@ -41,6 +41,86 @@ jobs:
           console.log('Jogo restaurado:', html.length, 'bytes');
           NODE
 
+      - name: Adicionar logo do RUPTURA
+        shell: bash
+        run: |
+          cat payload/ruptura-logo.webp.b64 payload/ruptura-logo-part2.webp.b64 | base64 -d > app/src/main/assets/ruptura-logo.webp
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html_path = Path("app/src/main/assets/index.html")
+          html = html_path.read_text(encoding="utf-8")
+          patch = r"""
+          <style>
+          #ruptura-brand-logo {
+            display: block;
+            width: min(58vw, 320px);
+            max-height: 23vh;
+            height: auto;
+            object-fit: contain;
+            margin: 0 auto 10px;
+            pointer-events: none;
+            filter: drop-shadow(0 5px 18px rgba(0,0,0,.8));
+          }
+          #ruptura-brand-logo.fixed {
+            position: fixed;
+            z-index: 999999;
+            top: max(8px, 2vh);
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(58vw, 320px);
+            max-height: 22vh;
+          }
+          </style>
+          <script>
+          (() => {
+            if (window.__rupturaBrandLogoInstalled) return;
+            window.__rupturaBrandLogoInstalled = true;
+            let started = false;
+            const logo = document.createElement('img');
+            logo.id = 'ruptura-brand-logo';
+            logo.src = 'ruptura-logo.webp';
+            logo.alt = 'RUPTURA';
+            const menuPattern = /jogar|play|iniciar|start|multiplayer|multijogador|criar sala|entrar|configura|op[cç][oõ]es|options|controles|partida|room|host|join/i;
+            const gamePattern = /muni[cç][aã]o|ammo|kills|elimina[cç][oõ]es|recarregar|reload|rodada|round|respawn|health/i;
+            function updateLogo() {
+              if (!document.body) return;
+              const text = (document.body.innerText || '').slice(0, 10000);
+              const title = Array.from(document.querySelectorAll('h1,h2')).find(el => /ruptura/i.test(el.textContent || ''));
+              const menuVisible = menuPattern.test(text);
+              const gameVisible = gamePattern.test(text);
+              if (title) {
+                if (!title.contains(logo)) title.prepend(logo);
+                logo.classList.remove('fixed');
+                logo.style.display = gameVisible && !menuVisible ? 'none' : 'block';
+              } else if (menuVisible || (!gameVisible && document.querySelector('canvas') && !started)) {
+                if (!logo.isConnected) document.body.appendChild(logo);
+                logo.classList.add('fixed');
+                logo.style.display = 'block';
+              } else {
+                logo.style.display = 'none';
+              }
+            }
+            document.addEventListener('click', event => {
+              const target = event.target;
+              const label = ((target && (target.innerText || target.getAttribute('aria-label'))) || '').toLowerCase();
+              if (/jogar|play|iniciar|start|come[cç]ar|criar partida|entrar na partida|join game|battle/i.test(label) ||
+                  (target && target.tagName === 'CANVAS' && !menuPattern.test(document.body.innerText || ''))) {
+                started = true;
+                logo.style.display = 'none';
+              }
+            }, true);
+            const observer = new MutationObserver(updateLogo);
+            observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+            updateLogo();
+          })();
+          </script>
+          """
+          html = re.sub(r"</body\s*>", patch + "\n</body>", html, count=1, flags=re.I) if re.search(r"</body\s*>", html, flags=re.I) else html + patch
+          html_path.write_text(html, encoding="utf-8")
+          print("Logo adicionada ao HTML do jogo.")
+          PY
+
       - name: Compilar APK
         run: gradle --no-daemon assembleDebug
 
