@@ -41,82 +41,16 @@ jobs:
           console.log('Jogo restaurado:', html.length, 'bytes');
           NODE
 
-      - name: Adicionar capa e logo do RUPTURA
+      - name: Manter somente a capa do aplicativo
         shell: bash
         run: |
-          mkdir -p app/src/main/res/drawable app/src/main/assets
+          mkdir -p app/src/main/res/drawable
           cat payload/logo-v2-1.txt payload/logo-v2-2.txt payload/logo-v2-3.txt payload/logo-v2-4.txt payload/logo-v2-5.txt payload/logo-v2-6.txt payload/logo-v2-7.txt payload/logo-v2-8.txt > payload/ruptura-logo-verified.b64
           test "$(wc -c < payload/ruptura-logo-verified.b64)" -eq 17792
           base64 -d payload/ruptura-logo-verified.b64 > app/src/main/res/drawable/ruptura_icon.webp
           echo "e07d7733c2abc01e05ef7fbfc413144b38e9620f8b88c9ba594f5a50a4079c4d  app/src/main/res/drawable/ruptura_icon.webp" | sha256sum -c -
-          cp app/src/main/res/drawable/ruptura_icon.webp app/src/main/assets/ruptura-logo.webp
           file app/src/main/res/drawable/ruptura_icon.webp
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          html_path = Path("app/src/main/assets/index.html")
-          html = html_path.read_text(encoding="utf-8")
-          patch = r"""
-          <style>
-          #ruptura-brand-logo {
-            position: fixed;
-            z-index: 2147483647;
-            top: max(10px, 2vh);
-            left: 50%;
-            transform: translateX(-50%);
-            display: block;
-            width: min(34vw, 250px);
-            max-height: 22vh;
-            height: auto;
-            object-fit: contain;
-            pointer-events: none;
-            filter: drop-shadow(0 5px 18px rgba(0,0,0,.85));
-          }
-          </style>
-          <script>
-          (() => {
-            if (window.__rupturaBrandLogoInstalled) return;
-            window.__rupturaBrandLogoInstalled = true;
-            let started = false;
-            const logo = document.createElement('img');
-            logo.id = 'ruptura-brand-logo';
-            logo.src = 'ruptura-logo.webp';
-            logo.alt = 'RUPTURA';
-            const gameplayPattern = /muni[cç][aã]o|ammo|kills|elimina[cç][oõ]es|recarregar|reload|rodada|round|respawn|health/i;
-            const startPattern = /jogar|play|iniciar|start|come[cç]ar|criar partida|entrar na partida|join game|battle/i;
-            function attachAndUpdate() {
-              if (!document.body) return;
-              if (!logo.isConnected) document.body.appendChild(logo);
-              const text = (document.body.innerText || '').slice(0, 12000);
-              if (started || gameplayPattern.test(text)) {
-                logo.style.display = 'none';
-              } else {
-                logo.style.display = 'block';
-              }
-            }
-            document.addEventListener('click', event => {
-              const target = event.target;
-              const label = ((target && (target.innerText || target.getAttribute('aria-label'))) || '').toLowerCase();
-              if (startPattern.test(label) || (target && target.tagName === 'CANVAS')) {
-                started = true;
-                logo.style.display = 'none';
-              }
-            }, true);
-            const observer = new MutationObserver(attachAndUpdate);
-            observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-            attachAndUpdate();
-            window.addEventListener('load', attachAndUpdate, { once: true });
-          })();
-          </script>
-          """
-          if "ruptura-brand-logo" not in html:
-              if re.search(r"</body\s*>", html, flags=re.I):
-                  html = re.sub(r"</body\s*>", patch + "\n</body>", html, count=1, flags=re.I)
-              else:
-                  html += patch
-          html_path.write_text(html, encoding="utf-8")
-          print("Capa correta e logo do menu adicionadas.")
-          PY
+          echo "Ícone do Android validado. Nenhuma imagem será injetada na tela do jogo."
 
       - name: Compilar APK
         run: gradle --no-daemon assembleDebug
