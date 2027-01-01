@@ -45,7 +45,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p app/src/main/res/drawable app/src/main/assets
-          base64 -d payload/ruptura-icon-fixed.webp.b64 > app/src/main/res/drawable/ruptura_icon.webp
+          cat payload/logo-exact-1.txt payload/logo-exact-2.txt payload/logo-exact-3-4.txt > payload/ruptura-logo-verified.b64
+          test "$(wc -c < payload/ruptura-logo-verified.b64)" -eq 17792
+          base64 -d payload/ruptura-logo-verified.b64 > app/src/main/res/drawable/ruptura_icon.webp
+          echo "e07d7733c2abc01e05ef7fbfc413144b38e9620f8b88c9ba594f5a50a4079c4d  app/src/main/res/drawable/ruptura_icon.webp" | sha256sum -c -
           cp app/src/main/res/drawable/ruptura_icon.webp app/src/main/assets/ruptura-logo.webp
           file app/src/main/res/drawable/ruptura_icon.webp
           python3 - <<'PY'
