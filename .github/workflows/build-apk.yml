@@ -41,6 +41,9 @@ jobs:
           console.log('Jogo restaurado:', html.length, 'bytes');
           NODE
 
+      - name: Corrigir sincronização dos itens de suporte online
+        run: python3 scripts/patch_online_drops.py app/src/main/assets/index.html
+
       - name: Manter somente a capa do aplicativo
         shell: bash
         run: |
