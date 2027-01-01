@@ -1,0 +1,62 @@
+name: Build RUPTURA APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restaurar o HTML original
+        shell: bash
+        run: |
+          mkdir -p app/src/main/assets
+          cat payload/part1.txt payload/part2.txt payload/part3.txt payload/part4.txt payload/part5a.txt payload/part5b.txt payload/part6.txt > RUPTURA.html.br.b64
+          node - <<'NODE'
+          const fs = require('fs');
+          const zlib = require('zlib');
+          const encoded = fs.readFileSync('RUPTURA.html.br.b64', 'utf8').trim();
+          if (encoded.length !== 43912) throw new Error('Arquivo do jogo incompleto: ' + encoded.length);
+          const html = zlib.brotliDecompressSync(Buffer.from(encoded, 'base64'));
+          fs.writeFileSync('app/src/main/assets/index.html', html);
+          console.log('Jogo restaurado:', html.length, 'bytes');
+          NODE
+
+      - name: Compilar APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Guardar APK como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: RUPTURA-Android-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publicar APK na página de Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: RUPTURA Android v1.0.${{ github.run_number }}
+          files: app/build/outputs/apk/debug/app-debug.apk
+          generate_release_notes: true
+          make_latest: true
