@@ -5,6 +5,8 @@
     <application
         android:allowBackup="false"
         android:label="RUPTURA"
+        android:icon="@drawable/ruptura_icon"
+        android:roundIcon="@drawable/ruptura_icon"
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false">
