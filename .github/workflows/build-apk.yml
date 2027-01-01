@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p app/src/main/res/drawable app/src/main/assets
-          cat payload/logo-exact-1.txt payload/logo-exact-2.txt payload/logo-exact-3-4.txt > payload/ruptura-logo-verified.b64
+          cat payload/logo-v2-1.txt payload/logo-v2-2.txt payload/logo-v2-3.txt payload/logo-v2-4.txt payload/logo-v2-5.txt payload/logo-v2-6.txt payload/logo-v2-7.txt payload/logo-v2-8.txt > payload/ruptura-logo-verified.b64
           test "$(wc -c < payload/ruptura-logo-verified.b64)" -eq 17792
           base64 -d payload/ruptura-logo-verified.b64 > app/src/main/res/drawable/ruptura_icon.webp
           echo "e07d7733c2abc01e05ef7fbfc413144b38e9620f8b88c9ba594f5a50a4079c4d  app/src/main/res/drawable/ruptura_icon.webp" | sha256sum -c -
