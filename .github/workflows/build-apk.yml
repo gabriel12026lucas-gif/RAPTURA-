@@ -108,7 +108,7 @@ jobs:
           """
           if "ruptura-brand-logo" not in html:
               if re.search(r"</body\s*>", html, flags=re.I):
-                  html = re.sub(r"</body\\s*>", patch + "\n</body>", html, count=1, flags=re.I)
+                  html = re.sub(r"</body\s*>", patch + "\n</body>", html, count=1, flags=re.I)
               else:
                   html += patch
           html_path.write_text(html, encoding="utf-8")
