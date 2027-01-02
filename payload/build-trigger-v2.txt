@@ -1,0 +1,1 @@
+Build RUPTURA Android v1.0.6 using the latest uploaded game HTML and app icon.
