@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p app/src/main/assets
-          cat payload/ruptura-v3-html-{01..10}.txt > RUPTURA.html.br.b64
+          cat payload/ruptura-v3-html-{01..13}.txt > RUPTURA.html.br.b64
           node - <<'NODE'
           const fs = require('fs');
           const zlib = require('zlib');
@@ -50,7 +50,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p app/src/main/res/drawable
-          cat payload/ruptura-v3-icon-{01..06}.txt > payload/ruptura-v3-icon.webp.b64
+          cat payload/ruptura-v3-icon-{01..07}.txt > payload/ruptura-v3-icon.webp.b64
           node - <<'NODE'
           const fs = require('fs');
           const encoded = fs.readFileSync('payload/ruptura-v3-icon.webp.b64', 'utf8').trim();
